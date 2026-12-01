@@ -44,13 +44,12 @@ CELL_MARKERS = [
 
 MEL_TOLERANCE = 1e-5
 PROBABILITY_TOLERANCE = 1e-4
-EXPECTED_TEST_CORRECT, EXPECTED_TEST_TOTAL = 178, 188
 
 
 def audio_files():
     """The live recording (WAV, like the browser will send) plus every mic recording."""
     files = [RESEARCH_DIR / "live_recording.wav"]
-    files += sorted((RESEARCH_DIR / "recording").glob("*.mp3"))
+    files += sorted(p for p in (RESEARCH_DIR / "recording").iterdir() if p.suffix.lower() in {".mp3", ".wav"})
     return [f for f in files if f.exists()]
 
 
@@ -99,6 +98,15 @@ def build_reference():
             "confidence": confidence,
         }
         print(f"  reference: {path.name} -> {song} ({confidence:.4f})")
+
+    correct = 0
+    test_files = sorted((RESEARCH_DIR / "preprocessed_mels" / "test").glob("*.pt"))
+    with torch.no_grad():
+        for path in test_files:
+            data = torch.load(path, map_location="cpu", weights_only=True)
+            correct += int(model(data["mel"].unsqueeze(0)).argmax(dim=1).item() == data["label"])
+    reference["test_correct"], reference["test_total"] = correct, len(test_files)
+    print(f"  reference: notebook model test accuracy {correct}/{len(test_files)}")
 
     REFERENCE_FILE.parent.mkdir(exist_ok=True)
     torch.save(reference, REFERENCE_FILE)
@@ -152,8 +160,9 @@ def compare():
             data = torch.load(path, map_location="cpu", weights_only=True)
             correct += int(model(data["mel"].unsqueeze(0)).argmax(dim=1).item() == data["label"])
     check(
-        (correct, len(test_files)) == (EXPECTED_TEST_CORRECT, EXPECTED_TEST_TOTAL),
-        f"test accuracy {correct}/{len(test_files)} = {correct / max(len(test_files), 1):.2%} (notebook: 178/188 = 94.68%)",
+        (correct, len(test_files)) == (reference["test_correct"], reference["test_total"]),
+        f"test accuracy {correct}/{len(test_files)} = {correct / max(len(test_files), 1):.2%} "
+        f"(notebook: {reference['test_correct']}/{reference['test_total']})",
     )
 
     print(f"\n{'ALL CHECKS PASSED' if not failures else f'{len(failures)} CHECK(S) FAILED'}")

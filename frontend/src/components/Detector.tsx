@@ -31,6 +31,7 @@ import {
 import { describe } from "@/lib/detectorView";
 import { recentStore } from "@/lib/recent";
 import { statusOf } from "@/lib/types";
+import { MODEL_FACTS } from "@/lib/modelFacts";
 
 const subscribeToNothing = () => () => {};
 
@@ -138,7 +139,7 @@ export function Detector() {
     <div className="grid gap-10 lg:grid-cols-[26rem_minmax(0,1fr)] lg:items-start lg:gap-14">
       <DevicePanel led={view.led} ledPulse={view.ledPulse}>
         <div className="flex flex-col gap-3">
-          <LcdDisplay topLine={view.top} main={lcdMain} unit={view.unit} footLeft="CNN" footRight="10 SONGS" srStatus={view.sr} />
+          <LcdDisplay topLine={view.top} main={lcdMain} unit={view.unit} footLeft="CNN" footRight={`${MODEL_FACTS.songCount} SONGS`} srStatus={view.sr} />
           <NowPlayingScreen screen={view.screen} />
         </div>
 

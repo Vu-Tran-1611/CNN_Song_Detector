@@ -79,10 +79,10 @@ group("non-music and unknown results", () => {
     expect(view.highlight).toBeNull();
   });
 
-  it("says when the music is not one of the 10 songs", () => {
+  it("says when the music is not one of the known songs", () => {
     const view = describe(resultOf({ status: "unknown", recognized: false, song: null, probability: 0, threshold: 0.8 }), 0);
     expect(view.top).toBe("UNKNOWN SONG");
-    expect(view.screen.title).toBe("Not one of my 10 songs");
+    expect(view.screen.title).toBe("Not one of my 11 songs");
     expect(view.highlight).toBeNull();
   });
 

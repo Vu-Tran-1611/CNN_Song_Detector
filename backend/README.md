@@ -67,12 +67,12 @@ curl -F "audio=@../research/live_recording.wav" http://localhost:8765/api/predic
 
 ## Rejecting non-music
 
-The CNN always picks one of its 10 songs, even for a beep or someone talking (a test tone scored "Timeless, 87.6%"). Two checks run around the model, which itself is unchanged:
+The CNN always picks one of its known songs, even for a beep or someone talking (a test tone scored "Timeless, 87.6%"). Two checks run around the model, which itself is unchanged:
 
 1. **Audio checks** (`app/ml/screening.py`), before the model: loudness and active frames (silence), spectral flatness (noise), energy share of the 3 strongest mel bands and spectral flux (steady tones, chords, sweeps), and pause ratio plus loudness jumps (speech).
 2. **Familiarity** (`app/ml/familiarity.py`): the mean cosine distance between the recording's 128-dim fingerprints (global average pooling output) and the 10 nearest training fingerprints (`models/reference_embeddings.pt`, built by `scripts/build_reference_embeddings.py`). Above 0.10 the result is `unknown`.
 
-Measured through the API code: 216 of 217 windows of the 10 songs (studio and mic, every 15 s) recognized and 1 not sure, none rejected; 41 of 41 non-music clips rejected (speech, tones, sweeps, held chords, noise, silence). Limitation: other songs look as familiar to this model as the 10 it knows, so recognising "a song I don't know" would need retraining with an extra "other" class.
+Measured through the API code with the 11-song model: all 235 windows of the 11 songs (studio and mic, every 15 s) recognized, none rejected; 41 of 41 non-music clips rejected (speech, tones, sweeps, held chords, noise, silence). Limitation: other songs look as familiar to this model as the ones it knows, so recognising "a song I don't know" would need retraining with an extra "other" class.
 
 Each prediction is logged with these measurements (metadata only, never audio) so the thresholds can be tuned from real use.
 
@@ -119,7 +119,7 @@ This needs the audio in `research/` and the notebook's Python environment:
 .venv/bin/python scripts/check_parity.py --notebook-python /path/to/notebook/env/bin/python
 ```
 
-It runs the notebook's own cells, then checks that `app.ml` gives the same waveforms, spectrograms, chunk votes and probabilities, and the same 178/188 (94.68%) test accuracy. The reference it saves in `.parity/` contains decoded song audio, so it is git-ignored. Without `--notebook-python` it reuses the saved reference.
+It runs the notebook's own cells, then checks that `app.ml` gives the same waveforms, spectrograms, chunk votes and probabilities, and the same test accuracy as the notebook's own model (currently 194/200). The reference it saves in `.parity/` contains decoded song audio, so it is git-ignored. Without `--notebook-python` it reuses the saved reference.
 
 WAV is decoded with `soundfile`, not `torchaudio.load`, which now needs `torchcodec` and ffmpeg.
 

@@ -8,5 +8,6 @@
   { "id": 6, "label": "Stereo_love-Edward_Maya", "title": "Stereo Love", "artist": "Edward Maya" },
   { "id": 7, "label": "The_Hills-The_Weeknd", "title": "The Hills", "artist": "The Weeknd" },
   { "id": 8, "label": "Timeless-The_Weeknd", "title": "Timeless", "artist": "The Weeknd" },
-  { "id": 9, "label": "We_Don't_Talk_Any_More-Charlie_Puth", "title": "We Don't Talk Any More", "artist": "Charlie Puth" }
+  { "id": 9, "label": "We_Don't_Talk_Any_More-Charlie_Puth", "title": "We Don't Talk Any More", "artist": "Charlie Puth" },
+  { "id": 10, "label": "Careless_Whisper-George_Michael", "title": "Careless Whisper", "artist": "George Michael" }
 ]

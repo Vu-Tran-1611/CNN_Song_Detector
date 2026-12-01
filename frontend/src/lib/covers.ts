@@ -44,6 +44,10 @@ const SONG_LINKS: Record<number, SongLinks> = {
     artwork: "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/7e/05/fd/7e05fd3e-597b-db52-5d87-3ed146d2e2bb/mzm.omtrmqdi.jpg/300x300bb.jpg",
     appleMusic: "https://music.apple.com/us/album/we-dont-talk-anymore-feat-selena-gomez/1031416178?i=1031416185",
   },
+  10: {
+    artwork: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/89/46/95/8946959a-e959-f22d-ced2-745feb799454/mzm.upagbaeg.jpg/300x300bb.jpg",
+    appleMusic: "https://music.apple.com/us/album/careless-whisper/429945575?i=429945616",
+  },
 };
 
 export function linksFor(songId: number): SongLinks | undefined {

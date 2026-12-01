@@ -7,6 +7,7 @@ import {
   type DetectorState,
 } from "./detectorState";
 import { statusOf, type NoMusicReason } from "./types";
+import { MODEL_FACTS } from "@/lib/modelFacts";
 
 export type LedTone = "off" | "green" | "amber" | "red";
 export type ButtonMode = "listen" | "starting" | "locked" | "stop";
@@ -123,20 +124,20 @@ export function describe(state: DetectorState, now: number): DetectorView {
         const message =
           status === "no_music"
             ? NO_MUSIC_MESSAGE[reason ?? "silence"]
-            : "I only know the 10 songs on the shelf.";
+            : `I only know the ${MODEL_FACTS.songCount} songs on the shelf.`;
         return {
           top: status === "no_music" ? "NO MUSIC" : "UNKNOWN SONG",
           main: "--.-",
           unit: "%",
           led: "amber",
           button: "listen",
-          hint: status === "no_music" ? message : "Play one of the 10 songs and try again.",
-          sr: status === "no_music" ? `No music detected. ${message}` : `Not one of my 10 songs. ${message}`,
+          hint: status === "no_music" ? message : `Play one of the ${MODEL_FACTS.songCount} songs and try again.`,
+          sr: status === "no_music" ? `No music detected. ${message}` : `Not one of my ${MODEL_FACTS.songCount} songs. ${message}`,
           highlight: null,
           screen:
             status === "no_music"
               ? { label: "NOW PLAYING", title: "No music detected", subtitle: message, tone: "guess" }
-              : { label: "NOT IN MY LIST", title: "Not one of my 10 songs", subtitle: message, tone: "guess" },
+              : { label: "NOT IN MY LIST", title: `Not one of my ${MODEL_FACTS.songCount} songs`, subtitle: message, tone: "guess" },
         };
       }
       return status === "recognized"

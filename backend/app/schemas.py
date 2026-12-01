@@ -14,7 +14,7 @@ class SongOut(BaseModel):
 class PredictionOut(BaseModel):
     status: Literal["recognized", "not_sure", "unknown", "no_music"] = Field(
         description="recognized: confident; not_sure: best guess below the threshold; "
-        "unknown: music, but not like any of the 10 songs; no_music: silence, noise, a tone or speech"
+        "unknown: music, but not like any of the known songs; no_music: silence, noise, a tone or speech"
     )
     recognized: bool = Field(description="True when status is 'recognized'")
     song: Optional[SongOut] = Field(description="The recognized song or best guess; null for unknown / no_music")

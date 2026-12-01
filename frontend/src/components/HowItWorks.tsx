@@ -1,3 +1,5 @@
+import { MODEL_FACTS, testAccuracy } from "@/lib/modelFacts";
+
 const STEPS = [
   {
     title: "Listen",
@@ -14,8 +16,8 @@ const STEPS = [
 ];
 
 const FACTS = [
-  { value: "10", label: "songs it knows" },
-  { value: "94.7%", label: "test accuracy" },
+  { value: String(MODEL_FACTS.songCount), label: "songs it knows" },
+  { value: `${(testAccuracy() * 100).toFixed(1)}%`, label: "test accuracy" },
   { value: "5 s", label: "per analyzed piece" },
   { value: "80%", label: "to be sure" },
 ];

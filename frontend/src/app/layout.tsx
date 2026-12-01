@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Red_Hat_Display } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
+import { MODEL_FACTS } from "@/lib/modelFacts";
 
 const display = Red_Hat_Display({
   variable: "--font-display",
@@ -21,7 +22,7 @@ const dseg14 = localFont({
 
 export const metadata: Metadata = {
   title: "Song Detector",
-  description: "Tap listen and a CNN identifies which of 10 songs is playing.",
+  description: `Tap listen and a CNN identifies which of ${MODEL_FACTS.songCount} songs is playing.`,
   appleWebApp: { capable: true, title: "Song Detector", statusBarStyle: "default" },
 };
 

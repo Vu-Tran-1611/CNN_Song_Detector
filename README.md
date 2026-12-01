@@ -4,7 +4,7 @@
 
 **API docs:** https://cnnsongdetector-production.up.railway.app/docs
 
-A small PyTorch project that listens to a short audio clip (10–20 seconds from the microphone) and predicts which of 10 known songs is playing, using a CNN trained on mel spectrograms.
+A small PyTorch project that listens to a short audio clip (10–20 seconds from the microphone) and predicts which of 11 known songs is playing, using a CNN trained on mel spectrograms.
 
 The project is being turned into a web app: a Next.js frontend with a Shazam-style "tap to listen" button, and a FastAPI backend that runs the model.
 
@@ -51,20 +51,21 @@ Pull requests run the same tests without deploying.
 | 7 | The Hills – The Weeknd |
 | 8 | Timeless – The Weeknd |
 | 9 | We Don't Talk Any More – Charlie Puth |
+| 10 | Careless Whisper – George Michael |
 
 ## Pipeline (`research/song_detector.ipynb`)
 
-1. **Data sources** – two versions of every song:
+1. **Data sources** – up to two versions of every song:
    - `original/` – the studio MP3s
-   - `recording/` – the same songs played on a speaker and recorded with a microphone, so the model learns real room/mic conditions
+   - `recording/` – the same songs played on a speaker and recorded with a microphone, so the model learns real room/mic conditions (Careless Whisper has only a phone recording, boosted by +34 dB because it was very quiet)
 2. **Loading** – audio is converted to mono and resampled to 22,050 Hz.
 3. **Clipping** – each song is cut into non-overlapping 5-second clips.
 4. **Train/test split** – 80/20 per song, done separately for original and mic clips (seed 42).
 5. **Augmentation (train only)** – each clip gets 7 variants: original, weak noise, strong noise, pitch ±2 semitones, volume ±6 dB.
 6. **Features** – 128-band log-mel spectrogram (n_fft 2048, hop 512, top_db 80), normalized per frequency band. Cached as `.pt` files in `preprocessed_mels/`.
 7. **Model** – 4 conv blocks (16→32→64→128 channels, BatchNorm + ReLU, max-pool on the first 3), global average pooling, dropout 0.7, linear layer to 10 classes.
-8. **Training** – Adam (lr 1e-3, weight decay 1e-4), cross-entropy, batch 32, 10 epochs. Runs on Apple MPS / CUDA / CPU.
-9. **Result** – **94.68 %** accuracy on the held-out test clips (178 / 188).
+8. **Training** – Adam (lr 1e-3 with a cosine schedule down to 0, weight decay 1e-4), cross-entropy, batch 32, 40 epochs (chosen on a validation split). Runs on Apple MPS / CUDA / CPU.
+9. **Result** – **97.00 %** accuracy on the held-out test clips (194 / 200); per-song accuracy and a confusion matrix are in the notebook.
 10. **Inference** – a recording is split into 5-second chunks, each chunk is classified, and the softmax probabilities are averaged to give the final song plus a confidence score. `predict_live()` records from the microphone (`sounddevice`) and predicts right away.
 
 Not included in the repo (see `.gitignore`):
@@ -79,4 +80,4 @@ cd research
 jupyter notebook song_detector.ipynb
 ```
 
-`BASE_DIR` is the current working directory, so start Jupyter from inside `research/`. Put 10 songs in both `research/original/` and `research/recording/`, then run the notebook from top to bottom.
+`BASE_DIR` is the current working directory, so start Jupyter from inside `research/`. List the songs in `SONGS` (config cell; add new ones at the end so song IDs stay stable) and put each one in `research/original/` (studio) and/or `research/recording/` (mic), named `Song_Title-Artist`. Then run the notebook from top to bottom.

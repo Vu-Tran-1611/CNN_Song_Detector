@@ -1,3 +1,5 @@
+import { MODEL_FACTS, formatCount, testAccuracy } from "@/lib/modelFacts";
+
 type Stage = {
   name: string;
   detail: string;
@@ -13,7 +15,7 @@ const STAGES: Stage[] = [
   { name: "Block 3", detail: "Conv 3×3 · BN · ReLU · MaxPool", shape: "64 × 16 × 27", freq: 16, depth: 4 },
   { name: "Block 4", detail: "Conv 3×3 · BN · ReLU", shape: "128 × 16 × 27", freq: 16, depth: 5 },
   { name: "Global avg pool", detail: "Average over frequency & time", shape: "128", freq: 2, depth: 5 },
-  { name: "Classifier", detail: "Dropout 0.7 · Linear · Softmax", shape: "10 probabilities", freq: 2, depth: 1 },
+  { name: "Classifier", detail: "Dropout 0.7 · Linear · Softmax", shape: `${MODEL_FACTS.songCount} probabilities`, freq: 2, depth: 1 },
 ];
 
 const LAYERS: { layer: string; shape: string; params: string; pool?: boolean }[] = [
@@ -31,25 +33,25 @@ const LAYERS: { layer: string; shape: string; params: string; pool?: boolean }[]
   { layer: "BatchNorm2d + ReLU", shape: "128 × 16 × 27", params: "256" },
   { layer: "AdaptiveAvgPool2d (global average pooling)", shape: "128 × 1 × 1", params: "0", pool: true },
   { layer: "Flatten + Dropout (p = 0.7)", shape: "128", params: "0" },
-  { layer: "Linear 128 → 10", shape: "10", params: "1,290" },
-  { layer: "Softmax", shape: "10 probabilities", params: "0" },
+  { layer: `Linear 128 → ${MODEL_FACTS.songCount}`, shape: String(MODEL_FACTS.songCount), params: formatCount(MODEL_FACTS.linearParameters) },
+  { layer: "Softmax", shape: `${MODEL_FACTS.songCount} probabilities`, params: "0" },
 ];
 
 const SUMMARY = [
   { value: "4", label: "convolution layers" },
   { value: "3", label: "max-pooling layers" },
   { value: "1", label: "global average pooling" },
-  { value: "98,922", label: "trainable parameters" },
+  { value: formatCount(MODEL_FACTS.totalParameters), label: "trainable parameters" },
 ];
 
 const TRAINING = [
-  ["Data", "10 songs, each as the studio track and as a mic re-recording played through a speaker"],
+  ["Data", `${MODEL_FACTS.songCount} songs: studio tracks plus mic recordings of each song played through a speaker (Careless Whisper from a mic recording only)`],
   ["Clips", "5-second pieces, split 80 / 20 per song into training and test"],
   ["Augmentation", "Each training clip ×7: original, light and strong noise, pitch ±2 semitones, volume ±6 dB"],
-  ["Dataset", "4,970 training spectrograms, 188 test spectrograms"],
-  ["Optimizer", "Adam, learning rate 0.001, weight decay 0.0001, batch size 32, 10 epochs"],
+  ["Dataset", `${formatCount(MODEL_FACTS.trainSpectrograms)} training spectrograms, ${formatCount(MODEL_FACTS.testSpectrograms)} test spectrograms`],
+  ["Optimizer", "Adam, learning rate 0.001 lowered to 0 with a cosine schedule, weight decay 0.0001, batch size 32, 40 epochs"],
   ["Loss", "Cross-entropy"],
-  ["Result", "94.68% test accuracy (178 of 188 clips)"],
+  ["Result", `${(testAccuracy() * 100).toFixed(2)}% test accuracy (${MODEL_FACTS.testCorrect} of ${MODEL_FACTS.testSpectrograms} clips)`],
 ];
 
 const WHY = [
@@ -84,7 +86,7 @@ export function ModelArchitecture() {
         </h2>
         <p className="mt-2 text-lg leading-relaxed text-ink-muted">
           A small convolutional neural network (CNN) built with PyTorch. It reads one 5-second mel spectrogram, a picture of the
-          sound with 128 frequency bands and 216 time steps, and gives a probability for each of the 10 songs.
+          sound with 128 frequency bands and 216 time steps, and gives a probability for each of the {MODEL_FACTS.songCount} songs.
         </p>
       </div>
 
@@ -145,7 +147,7 @@ export function ModelArchitecture() {
                   <td className="px-4 py-3" colSpan={2}>
                     Total trainable parameters
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-sm">98,922</td>
+                  <td className="px-4 py-3 text-right font-mono text-sm">{formatCount(MODEL_FACTS.totalParameters)}</td>
                 </tr>
               </tfoot>
             </table>

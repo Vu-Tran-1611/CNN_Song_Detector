@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
+import { MODEL_FACTS } from "@/lib/modelFacts";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Song Detector",
     short_name: "Song Detector",
-    description: "Tap listen and a CNN identifies which of 10 songs is playing.",
+    description: `Tap listen and a CNN identifies which of ${MODEL_FACTS.songCount} songs is playing.`,
     start_url: "/",
     display: "standalone",
     orientation: "portrait",
